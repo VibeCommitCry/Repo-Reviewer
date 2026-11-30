@@ -2,6 +2,7 @@ import sys
 
 from reviewer.repo.repo_service import RepoNotFoundError, RepoService
 from reviewer.repo.change_service import ChangeService
+from reviewer.chunking.strategies.langchain import LangchainStrategy
 
 if __name__ == "__main__":
 
@@ -24,7 +25,9 @@ if __name__ == "__main__":
          
         file_changes = change_service.compare(repo_files=files, indexed_hashes=indexed_hashes)
 
-        print(file_changes)
+        # print(file_changes)
+        for file in file_changes.new:
+            LangchainStrategy().chunk_file
         
     except RepoNotFoundError as e:
         print(f"Error: {e}", file=sys.stderr)

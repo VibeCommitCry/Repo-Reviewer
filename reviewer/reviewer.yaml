@@ -1,0 +1,18 @@
+
+
+chunking:
+  strategy: 
+    langchain:
+      chunksetting:
+        code_chunk_size: 500
+        code_overlap_size: 50
+        
+        doc_chunk_on_header:
+          - "#"
+          - "##"
+        doc_overlap_size: 200
+        
+        other_chunk_size: 1000
+        other_overlap_size: 200
+
+    
