@@ -16,13 +16,16 @@ if __name__ == "__main__":
 
         files = repo_service.get_repo_files(folder=path)
         indexed_hashes = {
-            'README.md': "abc",
-            r"reviewer\__main__.py": "",
-            r"reviewer\config.py": ""
+            'README.md': "cf8e27960eee6311ca1277b934135b29f3139928c9174a0e1ca093044d9aebd3",
+            r"reviewer/__main__.py": "",
+            r"reviewer/config.py": "",
+            r"reviewer/deleted_file.py": ""
         }       
          
         file_changes = change_service.compare(repo_files=files, indexed_hashes=indexed_hashes)
 
+        print(file_changes)
+        
     except RepoNotFoundError as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

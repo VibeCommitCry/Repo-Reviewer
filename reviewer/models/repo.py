@@ -10,12 +10,12 @@ class RepoFile:
     
     def __repr__(self) -> str:
         return (
-            f"RepoFile:\n"
-            f"  content: {self.content}\n"
+            f"RepoFile: "
             f"  path: {self.path}\n"
-            f"  hash: {self.hash}\n"
-            f"  language: {self.language}\n"
-            # f"  Content: {self.content}\n"
+            # f"  hash: {self.hash}\n"
+            # f"  language: {self.language}\n"
+            # f"  content: {self.content}\n"
+            
         )
 
 @dataclass
@@ -23,3 +23,11 @@ class FileChange:
     new: list[RepoFile]
     changed: list[RepoFile]
     deleted: list[str]
+
+    def __repr__(self) -> str:
+            return (
+                f"FileChange:\n"
+                f"  new: {self.new}\n"
+                f"  changed: {self.changed}\n"
+                f"  deleted: {self.deleted}\n"
+            )

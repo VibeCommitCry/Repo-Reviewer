@@ -6,20 +6,30 @@ class ChangeService:
     def compare(
         self, repo_files: list[RepoFile], indexed_hashes: dict[str, str]
     ) -> FileChange:
-        current = {f.path: f for f in repo_files}
-        
-        common_keys = set(current) & indexed_hashes.keys()
-        
-        # Find list items NOT in dict keys (difference)
-        missing_keys = set(current) - indexed_hashes.keys()  # set()
+        incoming_files = {f.path: f for f in repo_files}
 
-        # Check exact match (ignoring order)
-        is_exact_match = set(current) == indexed_hashes.keys()  # False
+        return FileChange(
+            new=self._get_new_files(incoming_files, indexed_hashes),
+            changed=self._get_changed_files(incoming_files, indexed_hashes),
+            deleted=self._get_deleted_files(incoming_files, indexed_hashes),
+        )
 
-        # Check exact match (preserving order)
-        is_ordered_match = current == list(indexed_hashes.keys())  # False
+    def _get_new_files(
+        self, incoming_files: dict[str, RepoFile], indexed_hashes: dict[str, str]
+    ) -> list[RepoFile]:
+        return [incoming_files[path] for path in incoming_files.keys() - indexed_hashes.keys()]
 
-        print(f"common_keys: {common_keys}\n")
-        print(f"missing_keys: {missing_keys}\n")
-        print(f"is_exact_match: {is_exact_match}\n")
-        print(f"is_ordered_match: {is_ordered_match}\n")
+    def _get_changed_files(
+        self, incoming_files: dict[str, RepoFile], indexed_hashes: dict[str, str]
+    ) -> list[RepoFile]:
+        common_keys = incoming_files.keys() & indexed_hashes.keys()
+        return [
+            incoming_files[path]
+            for path in common_keys
+            if incoming_files[path].hash != indexed_hashes[path]
+        ]
+
+    def _get_deleted_files(
+        self, incoming_files: dict[str, RepoFile], indexed_hashes: dict[str, str]
+    ) -> list[str]:
+        return list(indexed_hashes.keys() - incoming_files.keys())
