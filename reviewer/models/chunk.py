@@ -13,6 +13,17 @@ class Chunk:
     chunktype: ChunkTypeEnum
     language: SupportedLanguageEnum
 
+    def __repr__(self) -> str:
+            return (
+                f" \n Chunk:\n"
+                f"      id: {self.id}\n"
+                f"      hash: {self.hash}\n"
+                f"      file: {self.file}\n"
+                f"      start: {self.start}\n"
+                f"      end: {self.end}\n"
+                f"      chunktype: {self.chunktype}\n"
+                
+            )
 
 class SearchResult:
     pass

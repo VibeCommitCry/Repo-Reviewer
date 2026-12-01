@@ -65,7 +65,9 @@ class RepoService:
 
     def get_repo_files(self, folder: Path) -> list[RepoFile]:
         repo_files = []
-        for path in self._git(folder, "ls-files -z").splitlines():
+        for path in self._git(folder, "ls-files", "-z").split("\0"):
+            if not path:  # -z leaves an empty entry at the end
+                continue
             repo_file = self._load_file(folder=folder, path=path)
             if repo_file is not None:
                 repo_files.append(repo_file)

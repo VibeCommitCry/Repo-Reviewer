@@ -1,9 +1,18 @@
-from models.chunk import Chunk
-from models.repo import RepoFile
-from chunking import chunking_strategy
+from reviewer.models.chunk import Chunk
+from reviewer.models.repo import FileChange
+from reviewer.chunking.strategies.strategy_factory import create_strategy
 
-class ChunkingService():
-    
-    chunking_strategy = 0
-    def chunk_repo_files(self, repo_files: list[RepoFile]) -> list[Chunk]:
-        pass
+
+class ChunkingService:
+
+    def chunk_repo_files(self, repo_files: FileChange) -> list[Chunk]:
+        strategy = create_strategy()
+
+        chunks = []
+        for file in repo_files.new:
+            chunks.extend(strategy.chunk_file(file))
+
+        for file in repo_files.changed:
+            chunks.extend(strategy.chunk_file(file))
+            
+        return chunks
