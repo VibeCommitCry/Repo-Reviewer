@@ -14,7 +14,7 @@ from langchain_text_splitters import (
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
 
 
-class LangchainStrategy(ChunkingStrategy):
+class LangchainChunkingStrategy(ChunkingStrategy):
 
     def __init__(self, settings: ChunkSettings | None = None):
         self.settings = (
@@ -91,7 +91,7 @@ class LangchainStrategy(ChunkingStrategy):
             chunks.append(
                 Chunk(
                     id=f"{repo_file.path}:{offset}",
-                    hash=hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                    hash=repo_file.hash,
                     file=repo_file.path,
                     content=content,
                     start=start,

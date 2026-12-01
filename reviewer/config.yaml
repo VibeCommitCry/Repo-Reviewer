@@ -1,8 +1,9 @@
 
 active_strategy:
   chunking_strategy: langchain
+  indexing_strategy: langchain
 
-
+active_embedding_model: nomic-embed-text
 
 
 chunking:
@@ -22,4 +23,15 @@ chunking:
         other_chunk_size: 1000
         other_overlap_size: 200
 
-    
+indexing:
+  strategy:
+    langchain:
+      indexsetting:
+        persist_directory: "reviewer/index"
+        collection_prefix: "langchain"
+        distance: cosine        
+
+embedding_model:
+  nomic-embed-text:
+    document_prefix: "search_document: "
+    query_prefix: "search_query: "
