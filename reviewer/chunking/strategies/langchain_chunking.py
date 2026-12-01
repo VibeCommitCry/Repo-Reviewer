@@ -1,15 +1,16 @@
-import hashlib
 from pathlib import Path
-from reviewer.chunking.chunking_strategy import ChunkingStrategy
-from reviewer.models.repo import RepoFile
-from reviewer.models.chunk import Chunk
-from reviewer.models.settings import ChunkSettings, ChunkSettingsBuilder
-from reviewer.models.enums import SupportedLanguageEnum, ChunkTypeEnum
+
 from langchain_text_splitters import (
     Language,
-    RecursiveCharacterTextSplitter,
     MarkdownHeaderTextSplitter,
+    RecursiveCharacterTextSplitter,
 )
+
+from reviewer.chunking.chunking_strategy import ChunkingStrategy
+from reviewer.models.chunk import Chunk
+from reviewer.models.enums import ChunkTypeEnum, SupportedLanguageEnum
+from reviewer.models.repo import RepoFile
+from reviewer.models.settings import ChunkSettings, ChunkSettingsBuilder
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
 
@@ -144,4 +145,4 @@ class LangchainChunkingStrategy(ChunkingStrategy):
         ]
 
     def __repr__(self) -> str:
-        return f"Strategy: LangchainStrategy"
+        return "Strategy: LangchainStrategy"

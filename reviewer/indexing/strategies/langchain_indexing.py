@@ -1,10 +1,12 @@
+from pathlib import Path
+
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_ollama import OllamaEmbeddings
+
 from reviewer.indexing.indexing_strategy import IndexingStrategy
 from reviewer.models.chunk import Chunk
-from langchain_core.documents import Document
-from pathlib import Path
 from reviewer.models.settings import IndexSettings, IndexSettingsBuilder
-from langchain_chroma import Chroma
-from langchain_ollama import OllamaEmbeddings
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
 

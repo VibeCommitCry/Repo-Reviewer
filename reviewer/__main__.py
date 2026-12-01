@@ -1,9 +1,9 @@
 import sys
 
-from reviewer.repo.repo_service import RepoNotFoundError, RepoService
-from reviewer.repo.change_service import ChangeService
 from reviewer.chunking.chunking_service import ChunkingService
 from reviewer.indexing.indexing_service import IndexingService
+from reviewer.repo.change_service import ChangeService
+from reviewer.repo.repo_service import RepoNotFoundError, RepoService
 
 if __name__ == "__main__":
 

@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 
 from reviewer.models.chunk import Chunk
-from reviewer.models.repo import RepoFile
 
 
 class IndexingStrategy(ABC):

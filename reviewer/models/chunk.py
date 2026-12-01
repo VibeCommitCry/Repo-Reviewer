@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from reviewer.models.enums import SupportedLanguageEnum, ChunkTypeEnum
+
+from reviewer.models.enums import ChunkTypeEnum, SupportedLanguageEnum
 
 
 @dataclass

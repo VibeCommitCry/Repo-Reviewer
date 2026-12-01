@@ -20,9 +20,9 @@ Run from the repo root. The venv is `reviewer\.venv` (Python 3.12).
 
 ```
 python -m venv reviewer\.venv
-reviewer\.venv\Scripts\pip install -r reviewer\requirements.txt
+reviewer\.venv\Scripts\pip install -r reviewer\requirements-dev.txt   # runtime deps + ruff
 reviewer\.venv\Scripts\python -m reviewer          # runs __main__.py (currently a manual test of step 1 up to chunking)
-reviewer\.venv\Scripts\ruff check reviewer         # ruff is not in reviewer\requirements.txt: pip install ruff first
+reviewer\.venv\Scripts\ruff check reviewer         # config in reviewer\ruff.toml
 ```
 
 `python -m reviewer` fetches and force-checks out the cached clone in `repos/`. There are no tests yet.

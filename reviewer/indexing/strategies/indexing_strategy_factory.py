@@ -19,7 +19,9 @@ def create_strategy(config_path: Path = CONFIG_PATH) -> IndexingStrategy:
 
     name = config.get("active_strategy", {}).get("indexing_strategy")
     if name not in STRATEGIES:
-        raise ValueError(f"Unknown indexing strategy '{name}'. Choose from: {', '.join(STRATEGIES)}")
+        raise ValueError(
+            f"Unknown indexing strategy '{name}'. Choose from: {', '.join(STRATEGIES)}"
+        )
 
     settings = IndexSettingsBuilder.from_yaml(config_path, name).build()
     return STRATEGIES[name](settings)

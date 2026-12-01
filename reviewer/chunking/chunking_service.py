@@ -1,6 +1,6 @@
+from reviewer.chunking.strategies.chunking_strategy_factory import create_strategy
 from reviewer.models.chunk import Chunk
 from reviewer.models.repo import FileChange
-from reviewer.chunking.strategies.chunking_strategy_factory import create_strategy
 
 
 class ChunkingService:

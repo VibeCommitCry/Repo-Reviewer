@@ -1,5 +1,5 @@
-from reviewer.models.chunk import Chunk
 from reviewer.indexing.strategies.indexing_strategy_factory import create_strategy
+from reviewer.models.chunk import Chunk
 
 
 class IndexingService:
