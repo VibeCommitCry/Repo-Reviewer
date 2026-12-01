@@ -4,6 +4,8 @@ active_strategy:
   indexing_strategy: langchain
 
 active_embedding_model: nomic-embed-text
+# Docker service name; use http://localhost:11434 when running from the venv.
+ollama_base_url: http://ollama-embedding:11434
 
 
 chunking:

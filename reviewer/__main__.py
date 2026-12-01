@@ -28,10 +28,11 @@ if __name__ == "__main__":
             repo_files=files, indexed_hashes=indexed_hashes
         )
         
+        indexing_service.remove_deleted_chunks(file_changes.deleted)
+        
         chunks = chunking_service.chunk_repo_files(file_changes)
         
         indexing_service.index_chunks(chunks)
-        
 
     except RepoNotFoundError as e:
         print(f"Error: {e}", file=sys.stderr)

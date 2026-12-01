@@ -88,8 +88,9 @@ class IndexSettings:
     collection_prefix: str = "langchain"
     distance: str = "cosine"
     embed_model: str = "nomic-embed-text"
-    document_prefix: str = "search_document: "
-    query_prefix: str = "search_query: "
+    document_prefix: str = ""
+    query_prefix: str = ""
+    ollama_base_url: str = "http://localhost:11434"
 
 
 class IndexSettingsBuilder:
@@ -129,6 +130,7 @@ class IndexSettingsBuilder:
             embed_model=embed_model,
             document_prefix=model.get("document_prefix", ""),
             query_prefix=model.get("query_prefix", ""),
+            ollama_base_url=config.get("ollama_base_url", IndexSettings.ollama_base_url),
         )
         return cls(base)
 

@@ -21,6 +21,7 @@ class LangchainIndexingStrategy(IndexingStrategy):
             document_prefix=self.settings.document_prefix,
             query_prefix=self.settings.query_prefix,
             model=self.settings.embed_model,
+            base_url=self.settings.ollama_base_url,
         )
         self.vector_store = Chroma(
             collection_name=self.settings.collection_prefix,
@@ -68,10 +69,8 @@ class LangchainIndexingStrategy(IndexingStrategy):
 
 
 class PrefixedOllamaEmbeddings(OllamaEmbeddings):
-
-    def __init__(self, document_prefix: str, query_prefix: str):
-        self.document_prefix = document_prefix
-        self.query_prefix = query_prefix
+    document_prefix: str = "search_document: "
+    query_prefix: str = "search_query: "
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         prefixed = [f"{self.document_prefix}{text}" for text in texts]

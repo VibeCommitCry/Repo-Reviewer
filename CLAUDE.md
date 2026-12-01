@@ -32,5 +32,6 @@ reviewer\.venv\Scripts\ruff check reviewer         # config in reviewer\ruff.tom
 - @docs/review-flow.md: the six-step pipeline
 - @docs/key-decisions.md: settled design decisions
 - [docs/design-mermaid.md](docs/design-mermaid.md): class diagram per step (the target design, not all built)
+- [docs/known-bugs.md](docs/known-bugs.md): open bugs and design drift, not fixed yet
 
 

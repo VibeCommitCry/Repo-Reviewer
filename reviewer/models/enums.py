@@ -9,6 +9,7 @@ class ChunkTypeEnum(Enum):
     
 class SupportedLanguageEnum(Enum):
     PYTHON = ".py"
+    PHP = ".php"
     MARKDOWN = ".md"
 
 
