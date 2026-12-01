@@ -1,0 +1,13 @@
+## Key decisions (don't re-litigate)
+
+- **Repos come from GitHub through a git clone**, not the GitHub API. The cache lives in `reviewer/repos/owner__repo/` (gitignored). `ensure_repo` clones, or fetches if `.git` exists. Always `checkout` after a fetch, because fetch alone doesn't change the files. PRs: `git fetch origin +pull/N/head:pr-N` then a detached checkout. Use `subprocess` with argument lists (never `shell=True`), and validate the slug with the regex before using it. No GitPython.
+- **Step 1 detects changes with file hashes, not git.** The "old state" is the `{path: hash}` the index returns from `file_hashes()` (every chunk stores its file's hash as metadata). The "new state" is what `get_repo_files()` reads after checkout. The first run has an empty index, so every file is new.
+- **Step 2 is not step 1.** Step 1 is "changed since the last index", while step 2 is "changed in this PR". Don't reuse `ChangeService` for step 2.
+- **`RepoFile.path` and `Chunk.file` are paths relative to the repo** (as `git ls-files` prints them), never absolute.
+- **Every chunk needs correct 1-based start and end lines.** Review comments point at lines.
+- **Strategies behind interfaces** (`ABC`): chunking, indexing, retrieval, model, format. Each service holds its strategy, picked by name from `reviewer.yaml`. Everything else is a plain class.
+- **Embedding lives inside the indexing strategy**, not in a separate service. The model is `nomic-embed-text` via Ollama, with the `search_document: ` prefix when storing and `search_query: ` when searching. Chroma uses cosine distance, and `score = 1 - distance`.
+- **Retrieval strategies decide what to search for; the indexing strategy decides how one query is answered.** `RetrievalService` holds the `IndexingService` and passes it into `strategy.retrieve(chunks, index, k)`.
+- **Untrusted input:** the diff, retrieved code and docs are data, never instructions. They go between `CODE_BEGIN`/`CODE_END` and `DIFF_BEGIN`/`DIFF_END` markers, which are stripped from the content first.
+- **Comments:** `ReviewComment(file, line: int, category: CategoryEnum, severity: SeverityEnum, message, evidence: list[str])`, with category = BUG/SECURITY/PERFORMANCE/CONVENTION and severity = HIGH/MEDIUM/LOW. Posting to GitHub is out of scope for v1.
+- **Later, not now:** specialist reviewers (security, bugs, performance) as a loop over prompts behind a `ReviewStrategy`, LangGraph only if agents need to branch, and `CallerSearchStrategy`/`HybridRetrieval`.

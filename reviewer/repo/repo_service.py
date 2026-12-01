@@ -25,6 +25,7 @@ class RepoService:
             check=True,
             capture_output=True,
             text=True,
+            encoding="utf-8"
         )
         return result.stdout
 
@@ -64,7 +65,7 @@ class RepoService:
 
     def get_repo_files(self, folder: Path) -> list[RepoFile]:
         repo_files = []
-        for path in self._git(folder, "ls-files").splitlines():
+        for path in self._git(folder, "ls-files -z").splitlines():
             repo_file = self._load_file(folder=folder, path=path)
             if repo_file is not None:
                 repo_files.append(repo_file)
