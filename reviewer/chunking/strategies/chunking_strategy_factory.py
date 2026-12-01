@@ -3,13 +3,13 @@ from pathlib import Path
 import yaml
 
 from reviewer.chunking.chunking_strategy import ChunkingStrategy
-from reviewer.chunking.strategies.langchain import LangchainStrategy
+from reviewer.chunking.strategies.langchain_chunking import LangchainChunkingStrategy
 from reviewer.models.settings import ChunkSettingsBuilder
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
 
 STRATEGIES: dict[str, type[ChunkingStrategy]] = {
-    "langchain": LangchainStrategy,
+    "langchain": LangchainChunkingStrategy,
 }
 
 
