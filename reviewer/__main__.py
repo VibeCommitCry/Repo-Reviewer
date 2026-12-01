@@ -27,6 +27,7 @@ if __name__ == "__main__":
         file_changes = change_service.compare(
             repo_files=files, indexed_hashes=indexed_hashes
         )
+        
         chunks = chunking_service.chunk_repo_files(file_changes)
         
         indexing_service.index_chunks(chunks)

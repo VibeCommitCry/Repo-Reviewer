@@ -18,9 +18,9 @@ class LangchainIndexingStrategy(IndexingStrategy):
             settings or IndexSettingsBuilder.from_yaml(CONFIG_PATH, "langchain").build()
         )
         self.embeddings = PrefixedOllamaEmbeddings(
-            model=self.settings.embed_model,
             document_prefix=self.settings.document_prefix,
             query_prefix=self.settings.query_prefix,
+            model=self.settings.embed_model,
         )
         self.vector_store = Chroma(
             collection_name=self.settings.collection_prefix,
@@ -32,17 +32,18 @@ class LangchainIndexingStrategy(IndexingStrategy):
         )
 
     def index(self, chunks: list[Chunk]) -> None:
-        """Indexes a list of chunks into the database."""
         if not chunks:
             return
         docs = self._create_documents(chunks)
         self.vector_store.add_documents(documents=docs, ids=[c.id for c in chunks])
 
-    def remove(self, path: list[str]) -> None:
-        """Removes the match paths from the database."""
+    def remove(self, paths: list[str]) -> None:
+        if not paths:
+            return
+
+        self.vector_store.delete(where={"source": {"$in": paths}})
 
     def file_hashes(self) -> dict[str, str]:
-        """Compares hashes to prevent re-indexing"""
         vectors = self.vector_store.get(include=["metadatas"])
         file_hashes = {}
         for metadata in vectors["metadatas"]:

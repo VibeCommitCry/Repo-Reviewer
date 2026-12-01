@@ -10,7 +10,7 @@ class IndexingStrategy(ABC):
         """Indexes a list of chunks into the database."""
 
     @abstractmethod
-    def remove(self, path: list[str]):
+    def remove(self, paths: list[str]):
         """Removes the match paths from the database."""
 
     @abstractmethod

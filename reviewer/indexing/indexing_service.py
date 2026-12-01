@@ -10,5 +10,11 @@ class IndexingService:
     def index_chunks(self, chunks: list[Chunk]):
         self.strategy.index(chunks=chunks)
 
-    def get_indexed_files(self) -> dict[str,str]:
+    def remove_deleted_chunks(self, paths: list[str]) -> None:
+        self.strategy.remove(paths=paths)
+        
+        for path in paths:
+            print(f"path deleted: {path}")
+
+    def get_indexed_files(self) -> dict[str, str]:
         return self.strategy.file_hashes()
