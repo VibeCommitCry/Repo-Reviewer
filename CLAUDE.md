@@ -34,4 +34,6 @@ reviewer\.venv\Scripts\ruff check reviewer         # config in reviewer\ruff.tom
 - [docs/design-mermaid.md](docs/design-mermaid.md): class diagram per step (the target design, not all built)
 - [docs/known-bugs.md](docs/known-bugs.md): open bugs and design drift, not fixed yet
 
+`docs/design-mermaid.md` will not be updated until all six steps are done. Don't update it or suggest updating it before then.
+
 

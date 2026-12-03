@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import yaml
@@ -13,7 +14,7 @@ STRATEGIES: dict[str, type[IndexingStrategy]] = {
 }
 
 
-def create_strategy(config_path: Path = CONFIG_PATH) -> IndexingStrategy:
+def create_strategy(slug: str, config_path: Path = CONFIG_PATH) -> IndexingStrategy:
     with open(config_path, "r", encoding="utf-8") as file:
         config = yaml.safe_load(file) or {}
 
@@ -23,5 +24,8 @@ def create_strategy(config_path: Path = CONFIG_PATH) -> IndexingStrategy:
             f"Unknown indexing strategy '{name}'. Choose from: {', '.join(STRATEGIES)}"
         )
 
-    settings = IndexSettingsBuilder.from_yaml(config_path, name).build()
+    settings = IndexSettingsBuilder.from_yaml(
+        config_path=config_path, strategy=name
+    ).build()
+    settings = replace(settings, collection_prefix=settings.collection_prefix + slug.replace("/", "_"))
     return STRATEGIES[name](settings)

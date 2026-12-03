@@ -6,7 +6,7 @@ from reviewer.models.chunk import Chunk
 class IndexingStrategy(ABC):
 
     @abstractmethod
-    def index(self, chunks: list[Chunk]):
+    def index(self,chunks: list[Chunk]):
         """Indexes a list of chunks into the database."""
 
     @abstractmethod
