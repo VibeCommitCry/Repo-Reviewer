@@ -27,5 +27,7 @@ def create_strategy(slug: str, config_path: Path = CONFIG_PATH) -> IndexingStrat
     settings = IndexSettingsBuilder.from_yaml(
         config_path=config_path, strategy=name
     ).build()
-    settings = replace(settings, collection_prefix=settings.collection_prefix + slug.replace("/", "_"))
+    settings = replace(
+        settings, collection_prefix=settings.collection_prefix + slug.replace("/", "_")
+    )
     return STRATEGIES[name](settings)

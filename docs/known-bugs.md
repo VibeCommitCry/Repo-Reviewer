@@ -15,7 +15,6 @@ Open bugs that are found but not fixed yet. Remove an entry when it is fixed.
 
 The code is correct; the diagram is not updated yet.
 
-- `ChunkingService` should hold the strategy as a field (made in `__init__`), like `IndexingService`. Now it creates one in every `chunk_repo_files` call.
 - `ChunkingStrategy` should only declare `chunk_file`. `chunk_code`, `chunk_doc` and `chunk_other` belong as private methods of the strategy.
 - `IndexingService` method names (`index_chunks`, `remove_stale_chunks`, `get_indexed_files`) differ from the diagram (`index`, `remove`, `file_hashes`).
 - Class names in the diagram (`LangchainStrategy`, `LangChainIndexingStrategy`) differ from the code (`LangchainChunkingStrategy`, `LangchainIndexingStrategy`).
