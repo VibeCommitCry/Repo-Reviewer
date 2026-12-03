@@ -8,7 +8,7 @@ if __name__ == "__main__":
     try:
         reviewer_tools = ReviewerTools()
         slug = "VibeCommitCry/Repo-Reviewer"
-        branch = "step-1-repo-service"
+        branch = "main"
         reviewer_tools.update(slug= slug, branch=branch)
         print("updated index.")
 
