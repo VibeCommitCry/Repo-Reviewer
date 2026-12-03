@@ -1,0 +1,33 @@
+services:
+
+
+  python-code-reviewer:
+    container_name: code-reviewer
+    build: 
+      dockerfile: reviewer/Dockerfile
+    depends_on:
+      ollama-embedding:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./reviewer:/app/reviewer
+      - ./repos:/app/repos
+
+  ollama-embedding:
+      image: ollama/ollama:0.40.19
+      container_name: ollama-embedding
+      ports:
+        - "11434:11434"
+      volumes:
+        - ollama_data:/root/.ollama
+      restart: unless-stopped
+      healthcheck:
+        test: ["CMD", "ollama", "list"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+        start_period: 10s
+
+volumes:
+  ollama_data:

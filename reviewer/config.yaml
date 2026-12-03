@@ -1,0 +1,39 @@
+
+active_strategy:
+  chunking_strategy: langchain
+  indexing_strategy: langchain
+
+active_embedding_model: nomic-embed-text
+# Docker service name; use http://localhost:11434 when running from the venv.
+ollama_base_url: http://ollama-embedding:11434
+
+
+chunking:
+  strategy: 
+    langchain:
+      chunksetting:
+        code_chunk_size: 500
+        code_chunk_overlap: 50
+        
+        doc_chunk_on_header: true
+        headers_to_split_on:
+          - ["#", "Header 1"]
+          - ["##", "Header 2"]
+        doc_chunk_size: 1000
+        doc_chunk_overlap: 200
+        
+        other_chunk_size: 1000
+        other_overlap_size: 200
+
+indexing:
+  strategy:
+    langchain:
+      indexsetting:
+        persist_directory: "reviewer/index"
+        collection_prefix: "langchain"
+        distance: cosine        
+
+embedding_model:
+  nomic-embed-text:
+    document_prefix: "search_document: "
+    query_prefix: "search_query: "
