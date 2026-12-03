@@ -2,12 +2,14 @@ services:
 
 
   python-code-reviewer:
+    container_name: code-reviewer
     build: 
       dockerfile: reviewer/Dockerfile
     depends_on:
       ollama-embedding:
         condition: service_healthy
-
+    stdin_open: true
+    tty: true
     volumes:
       - ./reviewer:/app/reviewer
       - ./repos:/app/repos

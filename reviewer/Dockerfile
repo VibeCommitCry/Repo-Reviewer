@@ -7,4 +7,5 @@ RUN pip install --no-cache-dir -r reviewer/requirements.txt
 
 COPY reviewer/ reviewer/
 
-CMD ["python", "-m", "reviewer"]
+# CMD ["python", "-m", "reviewer"]
+CMD ["bash"]
