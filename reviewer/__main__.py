@@ -18,6 +18,8 @@ def select():
     file_diffs, chunks = reviewer_tools.select(
         pr_number=pr_number, target_branch=branch
     )
+    print("selected changed files from pr.")
+
 
 
 if __name__ == "__main__":
