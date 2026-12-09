@@ -3,10 +3,10 @@ import sys
 from reviewer.repo.repo_service import RepoNotFoundError
 from reviewer.reviewer_tools import ReviewerTools
 
-
 reviewer_tools = ReviewerTools()
 slug = "VibeCommitCry/Repo-Reviewer"
-branch = "main"
+pr_number = 2
+branch = "development"
 
 
 def update():
@@ -15,11 +15,16 @@ def update():
 
 
 def select():
-    pass
+    file_diffs, chunks = reviewer_tools.select(
+        pr_number=pr_number, target_branch=branch
+    )
+
 
 if __name__ == "__main__":
     try:
         update()
+
+        select()
 
     except RepoNotFoundError as e:
         print(f"Error: {e}", file=sys.stderr)

@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 from reviewer.models.enums import valid_language
-from reviewer.models.repo import RepoFile, FileDiff
+from reviewer.models.repo import FileDiff, RepoFile
 
 REPO_URL = "https://github.com/"
 CACHE_DIR = Path(__file__).resolve().parents[2] / "repos"
@@ -30,8 +30,19 @@ class RepoService:
         )
         return result.stdout
 
-    def importFileDiff(base: str, head: str) -> tuple[list[FileDiff], list[RepoFile]]:
-        pass
+    def import_file_diff(
+        self, folder: Path, base: str, head: str
+    ) -> tuple[list[RepoFile], list[FileDiff]]:
+        file_diffs = self._parse_diff(
+            self._git(folder, "diff", f"origin/{base}...{head}")
+        )
+        repo_files = []
+
+        for file_diff in file_diffs:
+            repo_file = self._load_file(folder=folder, path=file_diff.path)
+            if repo_file:
+                repo_files.append(repo_file)
+        return repo_files, file_diffs
 
     def ensure_repo(self, slug: str) -> Path:
         """Clone the repo into the cache, or fetch it if it is already there."""
@@ -90,3 +101,58 @@ class RepoService:
 
         file_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return RepoFile(content=content, path=path, hash=file_hash, language=language)
+
+    def _parse_diff(self, text: str) -> list[FileDiff]:
+        """Turn `git diff` output into one FileDiff per changed file."""
+        HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+        file_diffs: list[FileDiff] = []
+        path: str | None = None
+        changed_lines: set[int] = set()
+        hunk_lines: list[str] = []
+        new_line = 0
+        in_hunk = False
+
+        def save() -> None:
+            # Deleted and binary files never get a path, so they are skipped here.
+            if path is not None:
+                file_diffs.append(
+                    FileDiff(
+                        path=path,
+                        changed_lines=changed_lines,
+                        hunk_text="\n".join(hunk_lines),
+                    )
+                )
+
+        for line in text.splitlines():
+            if line.startswith("diff --git "):
+                save()
+                path, changed_lines, hunk_lines, in_hunk = None, set(), [], False
+            elif not in_hunk and line.startswith("+++ "):
+                target = line[4:]
+                path = (
+                    target[2:] if target.startswith("b/") else None
+                )  # "/dev/null" = deleted
+            elif match := HUNK_HEADER.match(line):
+                in_hunk = True
+                new_line = int(match.group(1))
+                hunk_lines.append(line)
+            elif not in_hunk:
+                continue  # index, ---, mode and rename lines before the first @@
+            elif line.startswith("+"):
+                changed_lines.add(new_line)
+                new_line += 1
+                hunk_lines.append(line)
+            elif line.startswith("-"):
+                # Removed line: not in the new file, but mark where it was so the
+                # chunk around a pure deletion still gets selected.
+                changed_lines.add(new_line)
+                hunk_lines.append(line)
+            elif line.startswith("\\"):
+                hunk_lines.append(line)  # "\ No newline at end of file"
+            else:
+                new_line += 1  # context line (starts with a space, or is empty)
+                hunk_lines.append(line)
+
+        save()
+        return file_diffs
