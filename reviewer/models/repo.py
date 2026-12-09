@@ -33,3 +33,8 @@ class FileChange:
                 f"  changed: {self.changed}\n"
                 f"  deleted: {self.deleted}\n"
             )
+@dataclass            
+class FileDiff:
+    path: str
+    changedLines: set[int]
+    chunkText: str

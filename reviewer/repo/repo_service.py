@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 from reviewer.models.enums import valid_language
-from reviewer.models.repo import RepoFile
+from reviewer.models.repo import RepoFile, FileDiff
 
 REPO_URL = "https://github.com/"
 CACHE_DIR = Path(__file__).resolve().parents[2] / "repos"
@@ -26,9 +26,12 @@ class RepoService:
             check=True,
             capture_output=True,
             text=True,
-            encoding="utf-8"
+            encoding="utf-8",
         )
         return result.stdout
+
+    def importFileDiff(base: str, head: str) -> tuple[list[FileDiff], list[RepoFile]]:
+        pass
 
     def ensure_repo(self, slug: str) -> Path:
         """Clone the repo into the cache, or fetch it if it is already there."""
@@ -77,13 +80,13 @@ class RepoService:
     def _load_file(self, folder: Path, path: str) -> RepoFile | None:
         full_path = folder / path
         language = valid_language(full_path.suffix.lower())
-        if language is None:  
-            return None       
+        if language is None:
+            return None
 
         try:
             content = full_path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            return None  
+            return None
 
         file_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return RepoFile(content=content, path=path, hash=file_hash, language=language)

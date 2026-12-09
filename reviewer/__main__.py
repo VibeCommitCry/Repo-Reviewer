@@ -14,7 +14,7 @@ def update():
     print("updated index.")
 
 
-def search():
+def select():
     pass
 
 if __name__ == "__main__":

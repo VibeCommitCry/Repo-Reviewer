@@ -16,7 +16,7 @@ class ReviewerTools:
         
         path = self.repo_service.ensure_repo(slug=slug)
         
-        self.repo_service.checkout(path, ("origin/" + branch))
+        self.repo_service.checkout(path, "origin/" + branch)
 
         files = self.repo_service.get_repo_files(folder=path)
         indexed_hashes = indexing_service.get_indexed_files()
@@ -33,3 +33,6 @@ class ReviewerTools:
         chunks = self.chunking_service.chunk_repo_files(file_changes)
 
         indexing_service.index_chunks(chunks=chunks)
+    
+    def select():
+        pass
