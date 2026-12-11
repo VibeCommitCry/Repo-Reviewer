@@ -3,7 +3,9 @@ from pathlib import Path
 from reviewer.chunking.chunking_service import ChunkingService
 from reviewer.indexing.indexing_service import IndexingService
 from reviewer.models.chunk import Chunk
+from reviewer.models.enums import SkipReasonEnum, valid_change
 from reviewer.models.repo import FileDiff
+from reviewer.models.selection import Selection, SkippedFile
 from reviewer.repo.change_service import ChangeService
 from reviewer.repo.repo_service import RepoService
 
@@ -41,16 +43,41 @@ class ReviewerTools:
 
     def select(
         self, pr_number: int = 2, target_branch: str = "main"
-    ) -> tuple[list[FileDiff], list[Chunk]]:
+    ) -> Selection:
 
         self.repo_service.checkout_pr(folder=self.folder, pr_number=pr_number)
 
-        repo_files, file_diffs = self.repo_service.import_file_diff(
+        repo_files, file_diffs, load_skips = self.repo_service.import_file_diff(
             folder=self.folder, base=target_branch, head=f"pr-{pr_number}"
         )
         chunks = self.chunking_service.chunk_repo_files(repo_files)
+        kept = self._keep_changed(chunks=chunks, file_diffs=file_diffs)
 
-        return file_diffs, self._keep_changed(chunks=chunks, file_diffs=file_diffs)
+        reviewable, skipped = self._split_reviewable(
+            file_diffs=file_diffs, load_skips=load_skips, kept=kept
+        )
+        return Selection(file_diffs=reviewable, changed_chunks=kept, skipped=skipped)
+
+    def _split_reviewable(
+        self,
+        file_diffs: list[FileDiff],
+        load_skips: dict[str, SkipReasonEnum],
+        kept: list[Chunk],
+    ) -> tuple[list[FileDiff], list[SkippedFile]]:
+        """Split the diffs into files to review and files skipped with a reason."""
+        chunked_paths = {chunk.file for chunk in kept}
+        reviewable: list[FileDiff] = []
+        skipped: list[SkippedFile] = []
+
+        for file_diff in file_diffs:
+            reason = load_skips.get(file_diff.path) or valid_change(
+                path=file_diff.path, chunked_paths=chunked_paths
+            )
+            if reason is None:
+                reviewable.append(file_diff)
+            else:
+                skipped.append(SkippedFile(file_diff=file_diff, reason=reason))
+        return reviewable, skipped
 
     def _keep_changed(
         self, chunks: list[Chunk], file_diffs: list[FileDiff]

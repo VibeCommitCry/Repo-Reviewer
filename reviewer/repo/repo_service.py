@@ -3,7 +3,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from reviewer.models.enums import valid_language
+from reviewer.models.enums import SkipReasonEnum, valid_language, valid_utf_8
 from reviewer.models.repo import FileDiff, RepoFile
 
 REPO_URL = "https://github.com/"
@@ -32,17 +32,22 @@ class RepoService:
 
     def import_file_diff(
         self, folder: Path, base: str, head: str
-    ) -> tuple[list[RepoFile], list[FileDiff]]:
+    ) -> tuple[list[RepoFile], list[FileDiff], dict[str, SkipReasonEnum]]:
+        """Return the changed files that could be loaded, every FileDiff,
+        and why each of the other changed files could not be loaded."""
         file_diffs = self._parse_diff(
             self._git(folder, "diff", f"origin/{base}...{head}")
         )
-        repo_files = []
+        repo_files: list[RepoFile] = []
+        load_skips: dict[str, SkipReasonEnum] = {}
 
         for file_diff in file_diffs:
-            repo_file = self._load_file(folder=folder, path=file_diff.path)
-            if repo_file:
-                repo_files.append(repo_file)
-        return repo_files, file_diffs
+            loaded = self._load_file(folder=folder, path=file_diff.path)
+            if isinstance(loaded, SkipReasonEnum):
+                load_skips[file_diff.path] = loaded
+            else:
+                repo_files.append(loaded)
+        return repo_files, file_diffs, load_skips
 
     def ensure_repo(self, slug: str) -> Path:
         """Clone the repo into the cache, or fetch it if it is already there."""
@@ -84,20 +89,19 @@ class RepoService:
             if not path:  # -z leaves an empty entry at the end
                 continue
             repo_file = self._load_file(folder=folder, path=path)
-            if repo_file is not None:
+            if isinstance(repo_file, RepoFile):
                 repo_files.append(repo_file)
         return repo_files
 
-    def _load_file(self, folder: Path, path: str) -> RepoFile | None:
+    def _load_file(self, folder: Path, path: str) -> RepoFile | SkipReasonEnum:
         full_path = folder / path
         language = valid_language(full_path.suffix.lower())
-        if language is None:
-            return None
+        if isinstance(language, SkipReasonEnum):
+            return language
 
-        try:
-            content = full_path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            return None
+        content = valid_utf_8(full_path)
+        if isinstance(content, SkipReasonEnum):
+            return content
 
         file_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return RepoFile(content=content, path=path, hash=file_hash, language=language)
