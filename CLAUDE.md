@@ -16,13 +16,14 @@ A command-line code reviewer with RAG. It reviews a pull request (or a branch ag
 
 ## Commands
 
-Run from the repo root. The venv is `reviewer\.venv` (Python 3.12).
+**All commands must run inside the Docker container, never on the host.** Python, pip, ruff and the app are only set up there. Run docker compose from the repo root. The container is `code-reviewer` (service `python-code-reviewer`, Python 3.14, workdir `/app`). `./reviewer` and `./repos` are mounted into it, so code edits on the host show up in the container right away. It depends on the `ollama-embedding` service, which compose starts for you.
 
 ```
-python -m venv reviewer\.venv
-reviewer\.venv\Scripts\pip install -r reviewer\requirements-dev.txt   # runtime deps + ruff
-reviewer\.venv\Scripts\python -m reviewer          # runs __main__.py (currently a manual test of step 1 up to chunking)
-reviewer\.venv\Scripts\ruff check reviewer         # config in reviewer\ruff.toml
+docker compose up -d                                              # start the containers
+docker compose build python-code-reviewer                         # rebuild after changing requirements*.txt or the Dockerfile
+docker exec code-reviewer python -m reviewer                      # runs __main__.py (currently a manual test of step 1 up to chunking)
+docker exec code-reviewer ruff check reviewer                     # config in reviewer/ruff.toml
+docker exec -it code-reviewer bash                                # interactive shell inside the container
 ```
 
 `python -m reviewer` fetches and force-checks out the cached clone in `repos/`. There are no tests yet.
