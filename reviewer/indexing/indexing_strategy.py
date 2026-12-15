@@ -1,12 +1,13 @@
 from abc import ABC, abstractmethod
 
-from reviewer.models.chunk import Chunk
+from reviewer.models.chunk import Chunk, SearchResult
+from reviewer.models.selection import SearchQuery
 
 
 class IndexingStrategy(ABC):
 
     @abstractmethod
-    def index(self,chunks: list[Chunk]):
+    def index(self, chunks: list[Chunk]):
         """Indexes a list of chunks into the database."""
 
     @abstractmethod
@@ -15,4 +16,8 @@ class IndexingStrategy(ABC):
 
     @abstractmethod
     def file_hashes(self) -> dict[str, str]:
+        """Compares hashes to prevent re-indexing"""
+
+    @abstractmethod
+    def search(self, queries: list[SearchQuery]) -> list[SearchResult]:
         """Compares hashes to prevent re-indexing"""

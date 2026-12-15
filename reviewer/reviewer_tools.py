@@ -2,12 +2,13 @@ from pathlib import Path
 
 from reviewer.chunking.chunking_service import ChunkingService
 from reviewer.indexing.indexing_service import IndexingService
-from reviewer.models.chunk import Chunk
+from reviewer.models.chunk import Chunk, SearchResult
 from reviewer.models.enums import SkipReasonEnum, valid_change
 from reviewer.models.repo import FileDiff
 from reviewer.models.selection import Selection, SkippedFile
 from reviewer.repo.change_service import ChangeService
 from reviewer.repo.repo_service import RepoService
+from reviewer.retrieval.retrieval_service import RetrievalService
 
 
 class ReviewerTools:
@@ -16,17 +17,19 @@ class ReviewerTools:
         self.repo_service = RepoService()
         self.change_service = ChangeService()
         self.chunking_service = ChunkingService()
+        self.retrieval_service = None
+        self.indexing_service = None
         self.folder: Path
 
     def update(self, slug: str, branch: str = "main") -> None:
-        indexing_service = IndexingService(slug=slug)
+        self.indexing_service = IndexingService(slug=slug)
 
         self.folder = self.repo_service.ensure_repo(slug=slug)
 
         self.repo_service.checkout(self.folder, "origin/" + branch)
 
         files = self.repo_service.get_repo_files(folder=self.folder)
-        indexed_hashes = indexing_service.get_indexed_files()
+        indexed_hashes = self.indexing_service.get_indexed_files()
 
         file_changes = self.change_service.compare(
             repo_files=files, indexed_hashes=indexed_hashes
@@ -35,15 +38,13 @@ class ReviewerTools:
         stale_paths = file_changes.deleted + [
             repo_file.path for repo_file in file_changes.changed
         ]
-        indexing_service.remove_stale_chunks(paths=stale_paths)
+        self.indexing_service.remove_stale_chunks(paths=stale_paths)
 
         chunks = self.chunking_service.chunk_file_change(file_changes)
 
-        indexing_service.index_chunks(chunks=chunks)
+        self.indexing_service.index_chunks(chunks=chunks)
 
-    def select(
-        self, pr_number: int = 2, target_branch: str = "main"
-    ) -> Selection:
+    def select(self, pr_number: int = 2, target_branch: str = "main") -> Selection:
 
         self.repo_service.checkout_pr(folder=self.folder, pr_number=pr_number)
 
@@ -57,6 +58,12 @@ class ReviewerTools:
             file_diffs=file_diffs, load_skips=load_skips, kept=kept
         )
         return Selection(file_diffs=reviewable, changed_chunks=kept, skipped=skipped)
+
+    def search(self, chunks: list[Chunk]) -> list[SearchResult]:
+        self.retrieval_service = RetrievalService(
+            indexing_service=self.indexing_service
+        )
+        self.retrieval_service.retrieve(chunks)
 
     def _split_reviewable(
         self,

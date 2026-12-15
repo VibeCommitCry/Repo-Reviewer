@@ -27,7 +27,8 @@ class Chunk:
             )
 
 class SearchResult:
-    pass
+    chunk: Chunk
+    score: float
 
 
 class ContextResult:

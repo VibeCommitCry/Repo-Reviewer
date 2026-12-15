@@ -22,13 +22,18 @@ def select():
     )
     for skipped_file in selection.skipped:
         print(f"skipped {skipped_file.file_diff.path}: {skipped_file.reason.value}")
+    return selection
+
+
+def search(chunks):
+    search_result = reviewer_tools.search(chunks)
 
 
 if __name__ == "__main__":
     try:
         update()
-
-        select()
+        selection = select()
+        search(selection.changed_chunks)
 
     except RepoNotFoundError as e:
         print(f"Error: {e}", file=sys.stderr)

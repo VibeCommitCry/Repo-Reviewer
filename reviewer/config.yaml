@@ -2,6 +2,7 @@
 active_strategy:
   chunking_strategy: langchain
   indexing_strategy: langchain
+  retrieval_strategy: vector
 
 active_embedding_model: nomic-embed-text
 # Docker service name; use http://localhost:11434 when running from the venv.
@@ -31,7 +32,8 @@ indexing:
       indexsetting:
         persist_directory: "reviewer/index"
         collection_prefix: "langchain"
-        distance: cosine        
+        distance: cosine     
+
 
 embedding_model:
   nomic-embed-text:
