@@ -5,7 +5,7 @@ from reviewer.reviewer_tools import ReviewerTools
 
 reviewer_tools = ReviewerTools()
 slug = "VibeCommitCry/Repo-Reviewer"
-pr_number = 2
+pr_number = 3
 branch = "development"
 
 
