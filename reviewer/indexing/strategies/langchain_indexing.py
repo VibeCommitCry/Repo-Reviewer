@@ -5,7 +5,8 @@ from langchain_core.documents import Document
 from langchain_ollama import OllamaEmbeddings
 
 from reviewer.indexing.indexing_strategy import IndexingStrategy
-from reviewer.models.chunk import Chunk
+from reviewer.models.chunk import Chunk, SearchResult
+from reviewer.models.selection import SearchQuery
 from reviewer.models.settings import IndexSettings, IndexSettingsBuilder
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.yaml"
@@ -43,6 +44,9 @@ class LangchainIndexingStrategy(IndexingStrategy):
             return
 
         self.vector_store.delete(where={"source": {"$in": paths}})
+
+    def search(self, queries: list[SearchQuery]) -> list[SearchResult]:
+        pass
 
     def file_hashes(self) -> dict[str, str]:
         vectors = self.vector_store.get(include=["metadatas"])

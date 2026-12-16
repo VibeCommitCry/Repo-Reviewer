@@ -16,3 +16,9 @@ class Selection:
     file_diffs: list[FileDiff]
     changed_chunks: list[Chunk]
     skipped: list[SkippedFile]
+
+
+@dataclass
+class SearchQuery:
+    text: str
+    number: int
