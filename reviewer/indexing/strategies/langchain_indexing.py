@@ -5,7 +5,7 @@ from langchain_core.documents import Document
 from langchain_ollama import OllamaEmbeddings
 
 from reviewer.indexing.indexing_strategy import IndexingStrategy
-from reviewer.models.chunk import Chunk, SearchResult
+from reviewer.models.chunk import Chunk
 from reviewer.models.selection import SearchQuery
 from reviewer.models.settings import IndexSettings, IndexSettingsBuilder
 
@@ -45,8 +45,11 @@ class LangchainIndexingStrategy(IndexingStrategy):
 
         self.vector_store.delete(where={"source": {"$in": paths}})
 
-    def search(self, queries: list[SearchQuery]) -> list[SearchResult]:
-        pass
+    def search(self, queries: list[SearchQuery]) -> list[tuple[Document, float]]:
+        documents = []
+        for q in queries:
+            documents.extend(self.vector_store.similarity_search_with_score(q.text, q.amount))
+        return documents
 
     def file_hashes(self) -> dict[str, str]:
         vectors = self.vector_store.get(include=["metadatas"])
@@ -60,6 +63,7 @@ class LangchainIndexingStrategy(IndexingStrategy):
             Document(
                 page_content=chunk.content,
                 metadata={
+                    "id": chunk.id,
                     "source": chunk.file,
                     "start": chunk.start,
                     "end": chunk.end,

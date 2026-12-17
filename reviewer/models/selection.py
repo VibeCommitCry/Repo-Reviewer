@@ -21,4 +21,4 @@ class Selection:
 @dataclass
 class SearchQuery:
     text: str
-    number: int
+    amount: int

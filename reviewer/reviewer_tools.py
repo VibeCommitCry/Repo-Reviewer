@@ -63,7 +63,7 @@ class ReviewerTools:
         self.retrieval_service = RetrievalService(
             indexing_service=self.indexing_service
         )
-        self.retrieval_service.retrieve(chunks)
+        return self.retrieval_service.retrieve(chunks)
 
     def _split_reviewable(
         self,

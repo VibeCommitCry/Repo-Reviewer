@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
+
 from reviewer.models.chunk import Chunk
-from reviewer.models.selection import SearchQuery 
+from reviewer.models.selection import SearchQuery
 
 
 class RetrievalStrategy(ABC):

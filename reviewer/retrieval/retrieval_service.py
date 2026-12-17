@@ -1,6 +1,6 @@
-from reviewer.retrieval.strategies.retrieval_strategy_factory import create_strategy
-from reviewer.models.chunk import Chunk, SearchResult
 from reviewer.indexing.indexing_service import IndexingService
+from reviewer.models.chunk import Chunk, SearchResult
+from reviewer.retrieval.strategies.retrieval_strategy_factory import create_strategy
 
 
 class RetrievalService:
@@ -11,7 +11,5 @@ class RetrievalService:
 
     def retrieve(self, chunks: list[Chunk], amount: int = 5) -> list[SearchResult]:
         queries = self.strategy.plan(chunks, amount)
-        results = []
-        for q in queries:
-            self.indexing_service.search_index(q)
-        pass
+        results = self.indexing_service.search_index(queries=queries)
+        return results

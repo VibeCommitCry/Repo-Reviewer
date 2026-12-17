@@ -18,4 +18,13 @@ class IndexingService:
         return self.strategy.file_hashes()
 
     def search_index(self, queries: list[SearchQuery]) -> list[SearchResult]:
-        return self.strategy.search(queries)
+        scored_documents = self.strategy.search(queries)
+        return [
+            SearchResult(
+                chunk=Chunk.build_from_metadata(
+                    document.metadata, document.page_content
+                ),
+                score=1 - score,
+            )
+            for document, score in scored_documents
+        ]

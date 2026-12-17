@@ -1,5 +1,5 @@
-from reviewer.retrieval.retrieval_strategy import RetrievalStrategy
 from reviewer.models.chunk import Chunk, SearchResult
+from reviewer.retrieval.retrieval_strategy import RetrievalStrategy
 
 
 class NoRetrievalStrategy(RetrievalStrategy):
